@@ -1,5 +1,5 @@
 {
-  "scaffold_version": "1.25.0",
+  "scaffold_version": "1.30.0",
   "registry_hint": "harness-kit/scaffold-kit/registry",
   "components": [
     {
@@ -7,8 +7,8 @@
       "id": "agents_core",
       "target": "AGENTS.md",
       "source": "blocks/agents_core.md",
-      "installed_version": "1.25.0",
-      "installed_sha256": "99081060cf67d802b7f3015f7b3303e7e5eb81dba729fea37201ea65c2961ee2"
+      "installed_version": "1.30.0",
+      "installed_sha256": "58d0099a40ce81ac0830cfc16b566213c505ecf39755eb5153ae8d41194775c8"
     },
     {
       "type": "file",
@@ -23,8 +23,8 @@
       "id": "looplog",
       "target": "harness/looplog.py",
       "source": "files/harness/looplog.py",
-      "installed_version": "1.24.0",
-      "installed_sha256": "851431f144f77989d5c952dc7aba5fb958dac1433277cbce248aaf62cb74d568"
+      "installed_version": "1.30.0",
+      "installed_sha256": "de9d782625f6551e6a91a4e16788b3189d3d4577c973782be2dfee55dda91b96"
     },
     {
       "type": "file",
@@ -39,16 +39,16 @@
       "id": "text_hygiene",
       "target": "harness/text_hygiene.py",
       "source": "files/harness/text_hygiene.py",
-      "installed_version": "1.24.0",
-      "installed_sha256": "43fa9d7157a84ca37108acf4d85e11a39c7f1239c218e18cd790a9ceffab9d9e"
+      "installed_version": "1.30.0",
+      "installed_sha256": "132c5a28c51bae8ab56cc1babe86cca7fc6d741f54ba6ea75ce8b332d6a0d4d0"
     },
     {
       "type": "file",
       "id": "taxonomy",
       "target": "schema/taxonomy.json",
       "source": "files/schema/taxonomy.json",
-      "installed_version": "1.24.0",
-      "installed_sha256": "0573ffd31768fb4cb814a80f1e731647fada8956431e38689aaa3e5085924b3d"
+      "installed_version": "1.30.0",
+      "installed_sha256": "60b6ba3f4e7abb3db6b6f879c1430fcf3e6e122af72253f937a468e72d968e18"
     },
     {
       "type": "file",
