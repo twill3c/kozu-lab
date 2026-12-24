@@ -8,7 +8,7 @@
 //
 // 線はすべて layerStyle を経由して描く —— 客観層は実線、規範層は破線(G-11 / T-014)。
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { canny, DEFAULT_CANNY } from "@/core/canny";
 import { buildGrid, GRID_KINDS, type GridKind } from "@/core/grids";
 import { DEFAULT_DETECT, houghTransform, extractPeaks } from "@/core/hough";
@@ -16,6 +16,7 @@ import type { Line, Point, RasterImage } from "@/core/image";
 import { drawLines } from "@/core/synth";
 import { layerStyle, SUBJECT_LINE } from "@/core/overlay";
 import { nullDistribution, rawScore, zScore, zUncertainty } from "@/core/score";
+import { useDataUrl } from "@/components/useDataUrl";
 
 const W = 900;
 const H = 600;
@@ -75,23 +76,7 @@ export default function LineStage() {
   const [sigmaPct, setSigmaPct] = useState(1.0);
   const [gridKind, setGridKind] = useState<GridKind>("thirds");
   const [nullTrials, setNullTrials] = useState(2000);
-  const bgRef = useRef<string>("");
-
-  // 背景画像は一度だけ data URI にする(画像は配らない。ここは合成物である)
-  if (!bgRef.current && typeof document !== "undefined") {
-    const c = document.createElement("canvas");
-    c.width = img.width;
-    c.height = img.height;
-    const ctx = c.getContext("2d");
-    if (ctx) {
-      // ImageData を直接組まず createImageData に写す —— Uint8ClampedArray の
-      // 裏付けバッファ型(ArrayBuffer / SharedArrayBuffer)の差で型検査が落ちるため
-      const id = ctx.createImageData(img.width, img.height);
-      id.data.set(img.data);
-      ctx.putImageData(id, 0, 0);
-      bgRef.current = c.toDataURL("image/png");
-    }
-  }
+  const bg = useDataUrl(img);
 
   // エッジと投票はしきい値に依存しないので一度だけ
   const { hough, edgePoints } = useMemo(() => {
@@ -191,7 +176,7 @@ export default function LineStage() {
 
       <div className="stage">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="検出直線と重ねた格子">
-          {bgRef.current ? <image href={bgRef.current} x={0} y={0} width={W} height={H} /> : null}
+          {bg ? <image href={bg} x={0} y={0} width={W} height={H} /> : null}
 
           {/* 規範層 —— 破線。絵の中に描かれてはいない */}
           <g

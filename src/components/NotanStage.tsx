@@ -10,11 +10,12 @@
 //
 // しきい値は分析者が選ぶ。動かせば面の構成は変わる —— ① と同じ性格を持つ。
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { RasterImage } from "@/core/image";
 import { luminanceCentroid, mirrorHorizontal, posterize, toneAreas, NOTAN_LEVELS, type NotanLevel } from "@/core/notan";
 import { layerStyle } from "@/core/overlay";
 import { drawLines } from "@/core/synth";
+import { useDataUrl } from "@/components/useDataUrl";
 
 const W = 460;
 const H = 320;
@@ -36,19 +37,6 @@ function sampleImage(): RasterImage {
   });
 }
 
-function toDataUrl(img: RasterImage): string {
-  if (typeof document === "undefined") return "";
-  const c = document.createElement("canvas");
-  c.width = img.width;
-  c.height = img.height;
-  const ctx = c.getContext("2d");
-  if (!ctx) return "";
-  const id = ctx.createImageData(img.width, img.height);
-  id.data.set(img.data);
-  ctx.putImageData(id, 0, 0);
-  return c.toDataURL("image/png");
-}
-
 const TONE_NAME: Record<number, string> = { 0: "暗", 128: "中", 255: "明" };
 
 export default function NotanStage() {
@@ -56,18 +44,14 @@ export default function NotanStage() {
   const [levels, setLevels] = useState<NotanLevel>(2);
   const [threshold, setThreshold] = useState(0.5);
   const [mirrored, setMirrored] = useState(true);
-  const cache = useRef(new Map<string, string>());
 
   const quantized = useMemo(() => posterize(img, levels, threshold), [img, levels, threshold]);
   const shown = useMemo(() => (mirrored ? mirrorHorizontal(quantized) : quantized), [quantized, mirrored]);
   const areas = useMemo(() => toneAreas(img, levels, threshold), [img, levels, threshold]);
   const centroid = useMemo(() => luminanceCentroid(img), [img]);
 
-  const url = (key: string, i: RasterImage) => {
-    const k = `${key}:${levels}:${threshold}:${mirrored}`;
-    if (!cache.current.has(k)) cache.current.set(k, toDataUrl(i));
-    return cache.current.get(k)!;
-  };
+  const srcUrl = useDataUrl(img);
+  const shownUrl = useDataUrl(shown);
 
   const obj = layerStyle("objective");
   const tones = levels === 2 ? [0, 255] : [0, 128, 255];
@@ -115,7 +99,7 @@ export default function NotanStage() {
       <div className="pair">
         <figure className="stage">
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="原画と明度重心">
-            <image href={url("src", img)} x={0} y={0} width={W} height={H} />
+            {srcUrl ? <image href={srcUrl} x={0} y={0} width={W} height={H} /> : null}
             {centroid ? (
               <g stroke={obj.stroke} strokeWidth={obj.strokeWidth} fill="none" opacity={obj.opacity}>
                 <circle cx={centroid.x + W / 2} cy={centroid.y + H / 2} r={7} />
@@ -139,7 +123,7 @@ export default function NotanStage() {
 
         <figure className="stage">
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="明暗の面">
-            <image href={url("q", shown)} x={0} y={0} width={W} height={H} />
+            {shownUrl ? <image href={shownUrl} x={0} y={0} width={W} height={H} /> : null}
           </svg>
           <figcaption className="note">
             {levels} 値の面{mirrored ? "(左右反転)" : ""}

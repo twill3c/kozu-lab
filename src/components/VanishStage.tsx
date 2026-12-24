@@ -8,12 +8,13 @@
 // 推定器は見つけたものの申告はおおむね正しいが、2 割弱を見つけ損なうと分かっている
 // (検出率 81.3 % / 被覆率 96.9 %、別シードで 82.5 % / 92.4 % — SPEC §11.5)。
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { DEFAULT_DETECT, detectLines } from "@/core/hough";
 import type { RasterImage } from "@/core/image";
 import { layerStyle } from "@/core/overlay";
 import { makeCamera, renderAffineCheckerboard, renderFloorCheckerboard } from "@/core/perspective";
 import { describeVanishing, estimateVanishingPoints, VANISH_DEFAULTS } from "@/core/vanish";
+import { useDataUrl } from "@/components/useDataUrl";
 
 const W = 560;
 const H = 380;
@@ -53,19 +54,6 @@ function render(kind: SceneKind): RasterImage {
   return renderFloorCheckerboard(cam, { cell: 1.0 });
 }
 
-function toDataUrl(img: RasterImage): string {
-  if (typeof document === "undefined") return "";
-  const c = document.createElement("canvas");
-  c.width = img.width;
-  c.height = img.height;
-  const ctx = c.getContext("2d");
-  if (!ctx) return "";
-  const id = ctx.createImageData(img.width, img.height);
-  id.data.set(img.data);
-  ctx.putImageData(id, 0, 0);
-  return c.toDataURL("image/png");
-}
-
 /** 直線を画面の矩形で切る */
 function clip(theta: number, rho: number): [number, number, number, number] | null {
   const ct = Math.cos(theta);
@@ -93,14 +81,12 @@ function clip(theta: number, rho: number): [number, number, number, number] | nu
 
 export default function VanishStage() {
   const [kind, setKind] = useState<SceneKind>("perspective-wide");
-  const cache = useRef(new Map<string, string>());
 
   const img = useMemo(() => render(kind), [kind]);
   const lines = useMemo(() => detectLines(img, DEFAULT_DETECT), [img]);
   const vps = useMemo(() => estimateVanishingPoints(lines, W, H, VANISH_DEFAULTS), [lines]);
 
-  if (!cache.current.has(kind)) cache.current.set(kind, toDataUrl(img));
-  const url = cache.current.get(kind)!;
+  const url = useDataUrl(img);
 
   const obj = layerStyle("objective");
   const scene = SCENES.find((s) => s.id === kind)!;
@@ -126,7 +112,7 @@ export default function VanishStage() {
 
       <div className="stage">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="検出直線と消失点">
-          <image href={url} x={0} y={0} width={W} height={H} />
+          {url ? <image href={url} x={0} y={0} width={W} height={H} /> : null}
           <g stroke={obj.stroke} strokeWidth={obj.strokeWidth} opacity={0.6} fill="none">
             {lines.map((l, i) => {
               const seg = clip(l.theta, l.rho);
