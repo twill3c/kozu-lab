@@ -12,7 +12,7 @@
 
 import { useMemo, useState } from "react";
 import type { RasterImage } from "@/core/image";
-import { luminanceCentroid, mirrorHorizontal, posterize, toneAreas, NOTAN_LEVELS, type NotanLevel } from "@/core/notan";
+import { luminanceCentroid, mirrorHorizontal, notanTones, posterize, toneAreas, NOTAN_LEVELS, type NotanLevel } from "@/core/notan";
 import { layerStyle } from "@/core/overlay";
 import { drawLines } from "@/core/synth";
 import { useDataUrl } from "@/components/useDataUrl";
@@ -54,7 +54,7 @@ export default function NotanStage() {
   const shownUrl = useDataUrl(shown);
 
   const obj = layerStyle("objective");
-  const tones = levels === 2 ? [0, 255] : [0, 128, 255];
+  const tones = notanTones(levels);
 
   return (
     <>
@@ -145,7 +145,7 @@ export default function NotanStage() {
           {tones.map((t, i) => (
             <tr key={t}>
               <th>{TONE_NAME[t]} の面積比</th>
-              <td className="num">{areas[i] !== undefined ? `${(areas[i] * 100).toFixed(1)} %` : "—"}</td>
+              <td className="num">{`${(areas[i] * 100).toFixed(1)} %`}</td>
               <td className="note">{i === 0 ? "しきい値を動かせば面の構成は変わる。既定値は宣言値にすぎない" : ""}</td>
             </tr>
           ))}

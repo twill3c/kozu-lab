@@ -98,7 +98,16 @@ export function mirrorHorizontal(img: RasterImage): RasterImage {
   return out;
 }
 
-/** 明暗の面の面積比。⑤ の表に出す */
+/** 段数ごとの階調(暗い順)。posterize が出しうる値のすべて */
+export function notanTones(levels: NotanLevel): number[] {
+  return levels === 2 ? [0, 255] : [0, 128, 255];
+}
+
+/**
+ * 明暗の面の面積比。⑤ の表に出す。
+ * **notanTones(levels) と同じ並び・同じ長さで返す** —— 画面に無い階調は 0 とする。
+ * 在る階調だけを詰めて返すと、欠けた階調の行に隣の値が入る(真っ白なのに「暗 100 %」)。
+ */
 export function toneAreas(img: RasterImage, levels: NotanLevel, threshold: number): number[] {
   const q = posterize(img, levels, threshold);
   const counts = new Map<number, number>();
@@ -107,5 +116,5 @@ export function toneAreas(img: RasterImage, levels: NotanLevel, threshold: numbe
     counts.set(v, (counts.get(v) ?? 0) + 1);
   }
   const total = q.width * q.height;
-  return [...counts.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n / total);
+  return notanTones(levels).map((tone) => (counts.get(tone) ?? 0) / total);
 }
